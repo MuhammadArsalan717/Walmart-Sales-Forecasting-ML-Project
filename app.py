@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -28,22 +27,18 @@ st.markdown("""
     background: linear-gradient(135deg, #061329, #0b2142, #102f59);
     color: #ffffff;
 }
-
 [data-testid="stMainBlockContainer"] {
     max-width: 1550px;
     padding-top: 2rem;
     padding-bottom: 3rem;
 }
-
 [data-testid="stHeader"] {
     background: rgba(6,19,41,0.95);
 }
-
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #081a35, #102d53);
     border-right: 1px solid rgba(255,194,32,0.25);
 }
-
 .hero {
     background: linear-gradient(120deg, #ffc220, #ffe889);
     color: #10213e;
@@ -52,20 +47,17 @@ st.markdown("""
     margin: 10px 0 25px 0;
     box-shadow: 0 15px 40px rgba(0,0,0,0.3);
 }
-
 .hero h1 {
     color: #10213e !important;
     font-size: 34px;
     font-weight: 900;
     margin: 0;
 }
-
 .hero p {
     color: #263c5e !important;
     font-size: 15px;
     margin-top: 8px;
 }
-
 .kpi {
     background: linear-gradient(145deg, #19477e, #0a2042);
     border: 1px solid rgba(120,190,255,0.35);
@@ -74,34 +66,29 @@ st.markdown("""
     min-height: 125px;
     box-shadow: 0 12px 28px rgba(0,0,0,0.3);
 }
-
 .kpi-label {
     color: #b8d4f5;
     font-size: 13px;
     font-weight: 600;
 }
-
 .kpi-value {
     color: #ffffff;
     font-size: 27px;
     font-weight: 900;
     margin-top: 12px;
 }
-
 .section-card {
     background: rgba(16,45,83,0.7);
     border: 1px solid rgba(120,190,255,0.2);
     border-radius: 16px;
     padding: 18px;
 }
-
 [data-testid="stPlotlyChart"] {
     background: rgba(16,45,83,0.5);
     border: 1px solid rgba(120,190,255,0.2);
     border-radius: 16px;
     padding: 10px;
 }
-
 .stButton > button {
     background: linear-gradient(135deg, #ffc220, #ffe889);
     color: #10213e;
@@ -110,31 +97,25 @@ st.markdown("""
     font-weight: 800;
     padding: 10px 20px;
 }
-
 .stButton > button:hover {
     background: #ffffff;
     color: #10213e;
 }
-
 [data-testid="stMetricValue"] {
     color: #ffc220;
     font-weight: 800;
 }
-
 hr {
     border-color: rgba(255,194,32,0.25);
 }
-
 @media (max-width: 768px) {
     [data-testid="stMainBlockContainer"] {
         padding-left: 1rem;
         padding-right: 1rem;
     }
-
     .hero {
         padding: 22px;
     }
-
     .hero h1 {
         font-size: 25px;
     }
@@ -173,11 +154,8 @@ def prepare_data(data):
     ]
 
     missing = [col for col in required if col not in data.columns]
-
     if missing:
-        raise ValueError(
-            "Missing required columns: " + ", ".join(missing)
-        )
+        raise ValueError("Missing required columns: " + ", ".join(missing))
 
     data["Date"] = pd.to_datetime(data["Date"], errors="coerce")
 
@@ -191,13 +169,11 @@ def prepare_data(data):
 
     data = data.dropna(subset=required)
     data = data.sort_values(["Store", "Date"]).reset_index(drop=True)
-
     return data
 
 
 def engineer_features(data):
-    data = data.copy()
-    data = data.sort_values(["Store", "Date"])
+    data = data.copy().sort_values(["Store", "Date"])
 
     data["Year"] = data["Date"].dt.year
     data["Month"] = data["Date"].dt.month
@@ -207,7 +183,6 @@ def engineer_features(data):
     data["Holiday_Season"] = data["Month"].isin([11, 12]).astype(int)
 
     grouped = data.groupby("Store")["Weekly_Sales"]
-
     data["Previous_Week_Sales"] = grouped.shift(1)
     data["Sales_4_Weeks_Ago"] = grouped.shift(4)
 
@@ -223,47 +198,24 @@ def engineer_features(data):
 
 
 FEATURES = [
-    "Store",
-    "Holiday_Flag",
-    "Temperature",
-    "Fuel_Price",
-    "CPI",
-    "Unemployment",
-    "Month",
-    "Year",
-    "Week",
-    "Day",
-    "Holiday_Season",
-    "Quarter",
-    "Previous_Week_Sales",
-    "Sales_4_Weeks_Ago",
-    "Rolling_4_Weeks_Avg",
+    "Store", "Holiday_Flag", "Temperature", "Fuel_Price",
+    "CPI", "Unemployment", "Month", "Year", "Week", "Day",
+    "Holiday_Season", "Quarter", "Previous_Week_Sales",
+    "Sales_4_Weeks_Ago", "Rolling_4_Weeks_Avg",
     "Rolling_4_Weeks_Std"
 ]
 
 NUMERIC_FEATURES = [
-    "Holiday_Flag",
-    "Temperature",
-    "Fuel_Price",
-    "CPI",
-    "Unemployment",
-    "Month",
-    "Year",
-    "Week",
-    "Day",
-    "Holiday_Season",
-    "Quarter",
-    "Previous_Week_Sales",
-    "Sales_4_Weeks_Ago",
-    "Rolling_4_Weeks_Avg",
+    "Holiday_Flag", "Temperature", "Fuel_Price", "CPI",
+    "Unemployment", "Month", "Year", "Week", "Day",
+    "Holiday_Season", "Quarter", "Previous_Week_Sales",
+    "Sales_4_Weeks_Ago", "Rolling_4_Weeks_Avg",
     "Rolling_4_Weeks_Std"
 ]
 
 
 def build_future_features(data):
-    latest_date = data["Date"].max()
-    next_date = latest_date + pd.Timedelta(days=7)
-
+    next_date = data["Date"].max() + pd.Timedelta(days=7)
     records = []
 
     for store in sorted(data["Store"].unique()):
@@ -275,7 +227,7 @@ def build_future_features(data):
         last = store_data.iloc[-1]
         sales = store_data["Weekly_Sales"].tail(4)
 
-        record = {
+        records.append({
             "Store": int(store),
             "Date": next_date,
             "Holiday_Flag": 0,
@@ -293,25 +245,14 @@ def build_future_features(data):
             "Sales_4_Weeks_Ago": sales.iloc[0],
             "Rolling_4_Weeks_Avg": sales.mean(),
             "Rolling_4_Weeks_Std": sales.std()
-        }
-
-        records.append(record)
+        })
 
     return pd.DataFrame(records)
 
 
 def predict_sales(model, future):
-    """
-    Supports:
-    - A saved sklearn Pipeline accepting raw feature columns.
-    - A 60-feature Gradient Boosting model trained after
-      one-hot encoding Store and passing numeric columns through.
-    - A 16-feature model accepting raw feature columns.
-    """
-
     raw = future[FEATURES].copy()
 
-    # First try raw DataFrame. This works for a complete pipeline.
     try:
         return np.asarray(model.predict(raw)).reshape(-1)
     except Exception:
@@ -319,11 +260,9 @@ def predict_sales(model, future):
 
     expected = getattr(model, "n_features_in_", None)
 
-    # 16 raw features
     if expected == 16:
         return np.asarray(model.predict(raw)).reshape(-1)
 
-    # 60 transformed features: 45 Store columns + 15 numeric columns
     if expected == 60:
         transformed = pd.DataFrame(index=future.index)
 
@@ -337,7 +276,6 @@ def predict_sales(model, future):
 
         transformed = transformed.astype(float)
 
-        # Use stored feature names if available.
         names = getattr(model, "feature_names_in_", None)
 
         if names is not None:
@@ -346,14 +284,10 @@ def predict_sales(model, future):
                 fill_value=0
             )
 
-        return np.asarray(
-            model.predict(transformed)
-        ).reshape(-1)
+        return np.asarray(model.predict(transformed)).reshape(-1)
 
     raise ValueError(
-        "Model input format does not match. "
-        "Expected a pipeline, 16 features, or 60 encoded features. "
-        "Please provide the original preprocessing pipeline if available."
+        "Model input format does not match the expected 16 or 60 features."
     )
 
 
@@ -374,7 +308,8 @@ st.caption(
 
 
 # =====================================================
-# 5. SIDEBAR: FILE UPLOADS
+# 5. SIDEBAR: DATASET UPLOAD ONLY
+#    ML MODEL UPLOAD OPTION REMOVED
 # =====================================================
 
 st.sidebar.markdown("""
@@ -407,31 +342,23 @@ except Exception as e:
     st.sidebar.error(f"Dataset error: {e}")
 
 
-st.sidebar.markdown("---")
-st.sidebar.subheader("🤖 Upload ML Model")
-
-uploaded_model = st.sidebar.file_uploader(
-    "Upload trained model (.pkl)",
-    type=["pkl"]
-)
+# =====================================================
+# 6. AUTOMATIC MODEL LOADING
+#    NO MODEL UPLOAD OPTION
+# =====================================================
 
 model = None
+model_path = Path("walmart_sales_forecasting_model.pkl")
 
-try:
-    if uploaded_model is not None:
-        model = joblib.load(uploaded_model)
-        st.sidebar.success("Model loaded successfully!")
-
-    elif Path("walmart_sales_forecasting_model.pkl").exists():
-        model = joblib.load("walmart_sales_forecasting_model.pkl")
-        st.sidebar.success("Saved model loaded!")
-
-except Exception as e:
-    st.sidebar.error(f"Model loading error: {e}")
+if model_path.exists():
+    try:
+        model = joblib.load(model_path)
+    except Exception:
+        model = None
 
 
 # =====================================================
-# 6. SIDEBAR NAVIGATION
+# 7. SIDEBAR NAVIGATION
 # =====================================================
 
 st.sidebar.markdown("---")
@@ -460,7 +387,7 @@ st.sidebar.markdown("""
 
 
 # =====================================================
-# 7. DATA CHECK
+# 8. DATA CHECK
 # =====================================================
 
 if df is None or df.empty:
@@ -472,7 +399,7 @@ if df is None or df.empty:
 
 
 # =====================================================
-# 8. GLOBAL DATA INFORMATION
+# 9. GLOBAL DATA INFORMATION
 # =====================================================
 
 total_revenue = df["Weekly_Sales"].sum()
@@ -490,7 +417,7 @@ monthly_sales["Month"] = monthly_sales["Date"].astype(str)
 
 
 # =====================================================
-# 9. PAGE 1: EXECUTIVE DASHBOARD
+# 10. PAGE 1: EXECUTIVE DASHBOARD
 # =====================================================
 
 if page == "🏠 Executive Dashboard":
@@ -543,7 +470,9 @@ if page == "🏠 Executive Dashboard":
             markers=True,
             title="Monthly Revenue Trend"
         )
+
         fig.update_traces(line=dict(width=4))
+
         st.plotly_chart(
             make_chart_layout(fig),
             use_container_width=True
@@ -594,7 +523,7 @@ if page == "🏠 Executive Dashboard":
 
 
 # =====================================================
-# 10. PAGE 2: SALES ANALYTICS
+# 11. PAGE 2: SALES ANALYTICS
 # =====================================================
 
 elif page == "📊 Sales Analytics":
@@ -637,9 +566,20 @@ elif page == "📊 Sales Analytics":
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric("Filtered Revenue", money(filtered["Weekly_Sales"].sum()))
-    c2.metric("Average Sales", money(filtered["Weekly_Sales"].mean()))
-    c3.metric("Selected Stores", filtered["Store"].nunique())
+    c1.metric(
+        "Filtered Revenue",
+        money(filtered["Weekly_Sales"].sum())
+    )
+
+    c2.metric(
+        "Average Sales",
+        money(filtered["Weekly_Sales"].mean())
+    )
+
+    c3.metric(
+        "Selected Stores",
+        filtered["Store"].nunique()
+    )
 
     st.subheader("📅 Monthly Sales Analysis")
 
@@ -728,7 +668,7 @@ elif page == "📊 Sales Analytics":
 
 
 # =====================================================
-# 11. PAGE 3: ML FORECASTING
+# 12. PAGE 3: ML FORECASTING
 # =====================================================
 
 elif page == "🤖 ML Forecasting":
@@ -749,16 +689,16 @@ elif page == "🤖 ML Forecasting":
     c3.metric("MAE", "$38,313.33")
 
     st.info(
-        "These are the previously measured holdout evaluation metrics "
-        "from your trained model, not a new evaluation on uploaded data."
+        "These are the previously measured holdout evaluation metrics, "
+        "not a new evaluation on uploaded data."
     )
 
     st.markdown("---")
 
     if model is None:
-        st.warning(
-            "ML model file not found. Please upload "
-            "walmart_sales_forecasting_model.pkl in the sidebar."
+        st.info(
+            "Forecasting is temporarily unavailable. "
+            "The trained Walmart model is not ready."
         )
 
     else:
@@ -767,8 +707,6 @@ elif page == "🤖 ML Forecasting":
         if st.button("🚀 Generate Sales Predictions"):
 
             try:
-                engineered = engineer_features(df)
-
                 future = build_future_features(df)
 
                 if future.empty:
@@ -779,20 +717,16 @@ elif page == "🤖 ML Forecasting":
                 else:
                     predictions = predict_sales(model, future)
 
-                    future["Predicted_Sales"] = predictions
-
-                    future["Predicted_Sales"] = (
-                        future["Predicted_Sales"].clip(lower=0)
+                    future["Predicted_Sales"] = np.clip(
+                        predictions, 0, None
                     )
 
                     st.session_state["forecast_result"] = future
 
-            except Exception as e:
-                st.error(f"Prediction could not be generated: {e}")
-
-                st.caption(
-                    "If your model was trained with a separate preprocessing "
-                    "object, that preprocessing object may also be required."
+            except Exception:
+                st.info(
+                    "Forecasting is temporarily unavailable because "
+                    "the saved model could not process these features."
                 )
 
         if "forecast_result" in st.session_state:
@@ -806,9 +740,20 @@ elif page == "🤖 ML Forecasting":
 
             c1, c2, c3 = st.columns(3)
 
-            c1.metric("Total Predicted Sales", money(total_forecast))
-            c2.metric("Average Store Sales", money(average_forecast))
-            c3.metric("Stores Forecasted", len(result))
+            c1.metric(
+                "Total Predicted Sales",
+                money(total_forecast)
+            )
+
+            c2.metric(
+                "Average Store Sales",
+                money(average_forecast)
+            )
+
+            c3.metric(
+                "Stores Forecasted",
+                len(result)
+            )
 
             fig = px.bar(
                 result,
@@ -840,7 +785,9 @@ elif page == "🤖 ML Forecasting":
                 hide_index=True
             )
 
-            csv_forecast = result.to_csv(index=False).encode("utf-8")
+            csv_forecast = result.to_csv(
+                index=False
+            ).encode("utf-8")
 
             st.download_button(
                 "⬇️ Download Forecast CSV",
@@ -857,7 +804,7 @@ elif page == "🤖 ML Forecasting":
 
 
 # =====================================================
-# 12. PAGE 4: DATA EXPLORER
+# 13. PAGE 4: DATA EXPLORER
 # =====================================================
 
 elif page == "📁 Data Explorer":
@@ -877,7 +824,6 @@ elif page == "📁 Data Explorer":
     c3.metric("Unique Stores", df["Store"].nunique())
 
     st.markdown("---")
-
     st.subheader("🔎 Filter Dataset")
 
     col1, col2 = st.columns(2)
@@ -921,7 +867,6 @@ elif page == "📁 Data Explorer":
     ]
 
     st.markdown("---")
-
     st.subheader("📋 Dataset Preview")
 
     st.write(f"Showing {len(search_data):,} records.")
@@ -932,7 +877,9 @@ elif page == "📁 Data Explorer":
         hide_index=True
     )
 
-    csv_data = search_data.to_csv(index=False).encode("utf-8")
+    csv_data = search_data.to_csv(
+        index=False
+    ).encode("utf-8")
 
     st.download_button(
         "⬇️ Download Filtered Dataset",
@@ -942,7 +889,6 @@ elif page == "📁 Data Explorer":
     )
 
     st.markdown("---")
-
     st.subheader("🧹 Data Quality")
 
     missing = df.isnull().sum().reset_index()
@@ -952,6 +898,7 @@ elif page == "📁 Data Explorer":
 
     with col1:
         st.write("Missing Values")
+
         st.dataframe(
             missing,
             use_container_width=True,
@@ -960,6 +907,7 @@ elif page == "📁 Data Explorer":
 
     with col2:
         st.write("Statistical Summary")
+
         st.dataframe(
             df.describe().round(2),
             use_container_width=True
@@ -967,7 +915,7 @@ elif page == "📁 Data Explorer":
 
 
 # =====================================================
-# 13. FOOTER
+# 14. FOOTER
 # =====================================================
 
 st.markdown("---")
