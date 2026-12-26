@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -123,7 +124,6 @@ hr {
 </style>
 """, unsafe_allow_html=True)
 
-
 # =====================================================
 # 3. HELPER FUNCTIONS
 # =====================================================
@@ -154,6 +154,7 @@ def prepare_data(data):
     ]
 
     missing = [col for col in required if col not in data.columns]
+
     if missing:
         raise ValueError("Missing required columns: " + ", ".join(missing))
 
@@ -169,6 +170,7 @@ def prepare_data(data):
 
     data = data.dropna(subset=required)
     data = data.sort_values(["Store", "Date"]).reset_index(drop=True)
+
     return data
 
 
@@ -183,6 +185,7 @@ def engineer_features(data):
     data["Holiday_Season"] = data["Month"].isin([11, 12]).astype(int)
 
     grouped = data.groupby("Store")["Weekly_Sales"]
+
     data["Previous_Week_Sales"] = grouped.shift(1)
     data["Sales_4_Weeks_Ago"] = grouped.shift(4)
 
@@ -219,7 +222,10 @@ def build_future_features(data):
     records = []
 
     for store in sorted(data["Store"].unique()):
-        store_data = data[data["Store"] == store].sort_values("Date")
+
+        store_data = data[
+            data["Store"] == store
+        ].sort_values("Date")
 
         if len(store_data) < 5:
             continue
@@ -306,10 +312,8 @@ st.caption(
     "Powered by Python, Pandas, Plotly & Gradient Boosting Regression"
 )
 
-
 # =====================================================
 # 5. SIDEBAR: DATASET UPLOAD ONLY
-#    ML MODEL UPLOAD OPTION REMOVED
 # =====================================================
 
 st.sidebar.markdown("""
@@ -344,7 +348,6 @@ except Exception as e:
 
 # =====================================================
 # 6. AUTOMATIC MODEL LOADING
-#    NO MODEL UPLOAD OPTION
 # =====================================================
 
 model = None
@@ -359,6 +362,7 @@ if model_path.exists():
 
 # =====================================================
 # 7. SIDEBAR NAVIGATION
+#    ML MODEL CARD REMOVED
 # =====================================================
 
 st.sidebar.markdown("---")
@@ -374,16 +378,6 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.markdown("---")
-
-st.sidebar.markdown("""
-<div class="section-card">
-    <p style="color:#ffc220;font-weight:bold;">ML MODEL</p>
-    <p>Gradient Boosting Regressor</p>
-    <p style="color:#b8d4f5;font-size:12px;">
-        Holdout R²: 98.93% | MAPE: 3.81%
-    </p>
-</div>
-""", unsafe_allow_html=True)
 
 
 # =====================================================
