@@ -193,3 +193,53 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.caption("Powered by Python, Pandas, Plotly & Gradient Boosting Regression")
+
+# SIDEBAR NAVIGATION
+
+st.sidebar.markdown("""
+<div style="text-align:center; padding:15px 5px;">
+    <h2 style="color:#ffc220;">🛒 WALMART</h2>
+    <p style="color:#b8d4f5;">Sales Intelligence System</p>
+</div>
+""", unsafe_allow_html=True)
+
+st.sidebar.markdown("---")
+
+page = st.sidebar.radio(
+    "📌 MAIN NAVIGATION",
+    [
+        "🏠 Executive Dashboard",
+        "📊 Sales Analytics",
+        "🤖 ML Forecasting",
+        "📁 Data Explorer"
+    ]
+)
+
+st.sidebar.markdown("---")
+
+st.sidebar.markdown("""
+<div style="background:#17365e; padding:15px; border-radius:12px;">
+    <p style="color:#ffc220; font-weight:bold;">ML MODEL</p>
+    <p style="color:white;">Gradient Boosting Regressor</p>
+    <p style="color:#b8d4f5; font-size:12px;">Model Performance: R² 98.93%</p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# PAGE ROUTING
+
+if page == "🏠 Executive Dashboard":
+    st.title("🏠 Executive Dashboard")
+    st.write("Welcome to Walmart Sales Intelligence Dashboard.")
+    
+elif page == "📊 Sales Analytics":
+    st.title("📊 Sales Analytics")
+    st.write("Explore sales trends, store performance and revenue.")
+
+elif page == "🤖 ML Forecasting":
+    st.title("🤖 ML Forecasting")
+    st.write("Generate weekly sales predictions using the trained model.")
+
+elif page == "📁 Data Explorer":
+    st.title("📁 Data Explorer")
+    st.write("Explore and filter the Walmart sales dataset.")
